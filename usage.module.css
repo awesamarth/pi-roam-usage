@@ -1,0 +1,113 @@
+/* Beside the context: after the model pickers, before where the conversation works and its figures. */
+[data-composer-footer]:has(> span > .figure) > :last-child {
+	order: 2;
+	margin-inline-start: 0;
+}
+
+/* As the composer's own figures look. */
+.figure {
+	display: inline-flex;
+	order: 1;
+	margin-inline-start: auto;
+	/* The text's baseline, not the ring's: the row lines its texts up by it. */
+	align-items: baseline;
+	gap: var(--semantic-dimension-space-gap-x-small);
+	padding-block: 2px;
+	padding-inline: var(--semantic-dimension-space-control-padding-inline-small);
+	border: 0;
+	border-radius: var(--semantic-dimension-radius-small);
+	background: var(--semantic-color-background-fill-ghost-neutral);
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	cursor: pointer;
+}
+
+.figure:hover {
+	background: var(--semantic-color-background-fill-ghost-neutral-hover);
+}
+
+.figure[data-popup-open] {
+	background: var(--semantic-color-background-fill-ghost-neutral-active);
+}
+
+.figure:focus-visible {
+	outline: var(--semantic-dimension-border-width-focus-halo) solid var(--semantic-color-focus-ring);
+}
+
+.ring {
+	flex: none;
+	align-self: center;
+	inline-size: 14px;
+	block-size: 14px;
+	color: var(--semantic-color-background-fill-primary);
+	transform: rotate(-90deg);
+}
+
+.ring[data-level="warning"] {
+	color: var(--semantic-color-icon-warning);
+}
+
+.ring[data-level="negative"] {
+	color: var(--semantic-color-icon-negative);
+}
+
+.track,
+.arc {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 2.5;
+}
+
+.track {
+	opacity: 0.25;
+}
+
+/* Used up: no arc is left to see, so the whole ring says it. */
+.ring[data-level="negative"] .track {
+	opacity: 1;
+}
+
+.numbers [data-level="warning"] {
+	color: var(--semantic-color-icon-warning);
+}
+
+.numbers [data-level="negative"],
+.balance [data-level="negative"],
+.row [data-level="negative"] {
+	color: var(--semantic-color-icon-negative);
+}
+
+/* A narrow composer keeps the ring alone. */
+@container (width < 40rem) {
+	.numbers {
+		display: none;
+	}
+}
+
+.panel {
+	margin-block-start: var(--semantic-dimension-space-gap-small);
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-large);
+	inline-size: 17rem;
+	max-inline-size: 100%;
+}
+
+.plan {
+	display: grid;
+	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.row {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: var(--semantic-dimension-space-gap-small);
+	font-variant-numeric: tabular-nums;
+}
+
+.quiet {
+	color: var(--semantic-color-text-secondary);
+	font: var(--semantic-typography-ui-tertiary);
+}
