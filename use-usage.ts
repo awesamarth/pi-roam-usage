@@ -1,4 +1,4 @@
-// The plans' usage as a component reads it: read again as it mounts and every ten minutes while the window is visible.
+// The plans' usage as a component reads it: read again as it mounts and every ten minutes while the window is visible, and as it shows again.
 import { useAction, useHeld, useMe } from "@earendil-works/pi-roam/v1/web";
 import { useEffect, useEffectEvent } from "react";
 import { PlanUsage, type Usage } from "./contract.ts";
@@ -27,12 +27,23 @@ export function useUsage(): PlansUsage {
 	const refreshVisible = useEffectEvent(() => {
 		if (document.visibilityState === "visible") refresh();
 	});
+	const refreshUnread = useEffectEvent(refresh);
 	const ready = held !== undefined;
+	// Never read, also once the server restarted: it keeps the last answer in memory only.
+	const unread = held?.data.usage === null;
+	useEffect(() => {
+		if (unread) refreshUnread();
+	}, [unread]);
 	useEffect(() => {
 		if (!ready) return;
 		refreshVisible();
 		const timer = setInterval(refreshVisible, EVERY_MS);
-		return () => clearInterval(timer);
+		// Hidden behind another window it reads nothing, so it reads as it shows again.
+		document.addEventListener("visibilitychange", refreshVisible);
+		return () => {
+			clearInterval(timer);
+			document.removeEventListener("visibilitychange", refreshVisible);
+		};
 	}, [ready]);
 	return { usage: held?.data.usage, refresh, pending: action.pending, error: action.error };
 }

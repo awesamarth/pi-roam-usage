@@ -3,6 +3,7 @@ import { Button, Meter } from "@earendil-works/elanor-react";
 import { ErrorLine, useMessages } from "@earendil-works/pi-roam/v1/web";
 import type { Limit, Plan } from "./contract.ts";
 import { messages } from "./messages.ts";
+import { type Pace, paceOf } from "./pace.ts";
 import styles from "./usage.module.css";
 import type { PlansUsage } from "./use-usage.ts";
 
@@ -30,7 +31,7 @@ export function UsagePanel({ usage, refresh, pending, error }: PlansUsage) {
 					</div>
 					{plan.problem === null ? null : <span className={styles.quiet}>{problemText(plan, t)}</span>}
 					{plan.limits.map((limit) => (
-						<LimitRow key={limit.label} limit={limit} />
+						<LimitRow key={limit.label} limit={limit} now={usage.readAt} />
 					))}
 				</section>
 			)) ?? t("loading")}
@@ -46,7 +47,18 @@ export function UsagePanel({ usage, refresh, pending, error }: PlansUsage) {
 	);
 }
 
-/** A limit's name written out: "wk Opus" is "Weekly, Opus". */
+function paceText(pace: Pace, t: Words): string {
+	switch (pace.kind) {
+		case "ahead":
+			return t("ahead");
+		case "on-pace":
+			return t("onPace");
+		case "runs-out":
+			return t("runsOut", timeText(pace.at));
+	}
+}
+
+/** A limit's name written out: "wk Fable" is "Fable (weekly)". */
 function limitName(label: string, t: Words): string {
 	const [length = "", model] = label.split(" ");
 	const count = Number.parseInt(length, 10);
@@ -61,8 +73,10 @@ function limitName(label: string, t: Words): string {
 	return model === undefined ? name : t("limitOf", name, model);
 }
 
-function LimitRow({ limit }: { readonly limit: Limit }) {
+/** A limit as read at `now`; the line on its bar is where an even use would be. */
+function LimitRow({ limit, now }: { readonly limit: Limit; readonly now: number }) {
 	const t = useWords();
+	const pace = paceOf(limit, now);
 	const name = limitName(limit.label, t);
 	return (
 		<div>
@@ -70,14 +84,26 @@ function LimitRow({ limit }: { readonly limit: Limit }) {
 				<span>{name}</span>
 				<span>{t("left", limit.left)}</span>
 			</div>
-			<Meter.Root aria-label={name} semantic={levelOf(limit.left)} value={limit.left}>
-				<Meter.Track>
-					<Meter.Indicator />
-				</Meter.Track>
-			</Meter.Root>
-			{limit.resetsAt === null ? null : (
-				<span className={styles.quiet}>{t("resets", timeText(limit.resetsAt))}</span>
-			)}
+			<div className={styles.bar}>
+				<Meter.Root aria-label={name} semantic={levelOf(limit.left)} value={limit.left}>
+					<Meter.Track>
+						<Meter.Indicator />
+					</Meter.Track>
+				</Meter.Root>
+				{pace === undefined ? null : (
+					<span aria-hidden="true" className={styles.even} style={{ insetInlineStart: `${pace.even}%` }} />
+				)}
+			</div>
+			<div className={styles.row}>
+				<span className={styles.quiet}>
+					{limit.resetsAt === null ? null : t("resets", timeText(limit.resetsAt))}
+				</span>
+				{pace === undefined ? null : (
+					<span className={styles.quiet} data-level={pace.kind === "runs-out" ? "warning" : "neutral"}>
+						{paceText(pace, t)}
+					</span>
+				)}
+			</div>
 		</div>
 	);
 }

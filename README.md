@@ -13,14 +13,15 @@ Or **Add plugin** on Pi Roam's Plugins page, with `npm:@awesamarth/pi-roam-usage
 
 - **Beside the context, under the message box:** the current model's plan, as a ring (what is left of the 5h
   limit) with its 5h and weekly limits. Nothing for a model of another provider.
-- **Every plan and account:** click it, or press Cmd+Shift+U (Ctrl+Shift+U off a Mac), for each limit and when it resets.
+- **Every plan and account:** click it, or press Cmd+Shift+U (Ctrl+Shift+U off a Mac), for each limit, when it
+  resets and whether it lasts until then. The line on a bar is where an even use would be.
 
 Nothing to set up: it finds the logins other tools keep on the machine Pi Roam runs on, whichever account Pi Roam itself
 is signed in with. One without a login isn't shown.
 
 | Provider | Shows | Login |
 | --- | --- | --- |
-| Claude | 5h and weekly limits | Claude Code |
+| Claude | 5h, weekly and Fable limits | Claude Code |
 | Codex | 5h and weekly limits | Codex CLI |
 | DeepSeek | Balance | OpenCode |
 | Z.AI | Coding Plan limits (untested with a live plan) | OpenCode |

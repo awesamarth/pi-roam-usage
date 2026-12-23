@@ -60,8 +60,16 @@ function limit(label: string, used: unknown, resets: unknown): Limit[] {
 	];
 }
 
-/** The limits in Claude's answer. */
+/** The limits in Claude's answer: its list, which names a model's own weekly limit (Fable's), else its older fields. */
 export function claudeLimits(answer: Json): Limit[] {
+	const listed = (Array.isArray(answer.limits) ? answer.limits : []).flatMap((each: unknown) => {
+		const { kind, percent, resets_at, scope } = json(each);
+		const model = text(json(json(scope).model).display_name);
+		if (kind === "session") return limit("5h", percent, resets_at);
+		if (kind === "weekly_all") return limit("wk", percent, resets_at);
+		return kind === "weekly_scoped" && model !== undefined ? limit(`wk ${model}`, percent, resets_at) : [];
+	});
+	if (listed.length > 0) return listed;
 	const window = (key: string, label: string) => {
 		const { utilization, resets_at } = json(answer[key]);
 		return limit(label, utilization, resets_at);

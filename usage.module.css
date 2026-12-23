@@ -69,7 +69,8 @@
 	opacity: 1;
 }
 
-.numbers [data-level="warning"] {
+.numbers [data-level="warning"],
+.row [data-level="warning"] {
 	color: var(--semantic-color-icon-warning);
 }
 
@@ -97,6 +98,20 @@
 .plan {
 	display: grid;
 	gap: var(--semantic-dimension-space-gap-small);
+}
+
+.bar {
+	position: relative;
+}
+
+/* Where an even use would be: a line through the bar, set apart from it on both sides. */
+.even {
+	position: absolute;
+	inset-block: -3px;
+	inline-size: 2px;
+	margin-inline-start: -1px;
+	background: var(--semantic-color-text-primary);
+	outline: 1px solid var(--semantic-color-background-canvas);
 }
 
 .row {

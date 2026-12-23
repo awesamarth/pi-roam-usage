@@ -16,6 +16,20 @@ it("reads Claude's limits, leaving out the ones it doesn't have", () => {
 	assert.deepEqual(claudeLimits({}), []);
 });
 
+it("reads Claude's list, with Fable's own weekly limit", () => {
+	const limits = [
+		{ kind: "session", percent: 13, resets_at: null, scope: null },
+		{ kind: "weekly_all", percent: 12, resets_at: null, scope: null },
+		{ kind: "weekly_scoped", percent: 0, resets_at: null, scope: { model: { display_name: "Fable" } } },
+		{ kind: "something_new", percent: 1, resets_at: null, scope: null },
+	];
+	assert.deepEqual(claudeLimits({ limits, five_hour: { utilization: 99 } }), [
+		{ label: "5h", left: 87, resetsAt: null },
+		{ label: "wk", left: 88, resetsAt: null },
+		{ label: "wk Fable", left: 100, resetsAt: null },
+	]);
+});
+
 it("names Codex's limits by their length", () => {
 	const answer = {
 		rate_limit: {

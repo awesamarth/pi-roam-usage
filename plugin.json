@@ -1,7 +1,7 @@
 {
 	"$schema": "https://pi.dev/schemas/pi-roam-plugin.schema.json",
 	"name": "awesamarth.usage",
-	"version": "0.1.1",
+	"version": "0.2.0",
 	"title": "Plan usage",
 	"description": "What is left on your Claude, Codex, DeepSeek and Z.AI plans, beside the context and on Cmd+Shift+U."
 }

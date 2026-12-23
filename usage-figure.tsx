@@ -4,7 +4,7 @@ import { ConversationChoice } from "@earendil-works/pi-roam/v1/sessions";
 import { Popover, useCommand, useHeld, usePopup } from "@earendil-works/pi-roam/v1/web";
 import { useSessionModels } from "@earendil-works/pi-roam/v1/web/providers";
 import type { ComposerButtonProps } from "@earendil-works/pi-roam/v1/web/transcript";
-import { Fragment, useEffect } from "react";
+import { Fragment, useEffect, useEffectEvent } from "react";
 import type { Plan } from "./contract.ts";
 import { openPopover, ShowUsage } from "./show-usage.ts";
 import styles from "./usage.module.css";
@@ -22,7 +22,8 @@ export function UsageFigure({ where }: ComposerButtonProps) {
 	const name =
 		models.kind === "ready" ? models.rows.find((row) => row.provider === provider)?.providerName : undefined;
 	const id = planOf(name);
-	return id === undefined ? null : <Figure id={id} />;
+	const model = choice.kind === "ready" ? choice.held.data.model?.model : undefined;
+	return id === undefined ? null : <Figure id={id} model={model ?? ""} />;
 }
 
 /** The plan behind a model provider, by its name: its own login's, never a reseller's of the same models. */
@@ -34,13 +35,27 @@ function planOf(provider: string | undefined): Plan["id"] | undefined {
 	return /^(openai|chatgpt)\b/i.test(provider) && !/azure/i.test(provider) ? "codex" : undefined;
 }
 
-function Figure({ id }: { readonly id: Plan["id"] }) {
+/** Whether a limit counts for model `model`: the 5h and weekly ones, and one of its own ("wk Fable"). */
+function countsFor(label: string, model: string): boolean {
+	const [length, own] = label.split(" ");
+	return own === undefined ? length === "5h" || length === "wk" : model.toLowerCase().includes(own.toLowerCase());
+}
+
+/** A limit's short name: a model's own by the model. */
+const shortName = (label: string) => label.split(" ")[1] ?? label;
+
+function Figure({ id, model }: { readonly id: Plan["id"]; readonly model: string }) {
 	const t = useWords();
 	const state = useUsage();
 	const popup = usePopup();
 	const plan = state.usage?.plans.find((each) => each.id === id);
 	useCommand(ShowUsage, plan === undefined ? undefined : () => popup.onOpenChange(!popup.open));
 	const { open, onOpenChange } = popup;
+	// What shows as it opens may be minutes old.
+	const refreshed = useEffectEvent(() => state.refresh());
+	useEffect(() => {
+		if (open) refreshed();
+	}, [open]);
 	useEffect(() => {
 		if (!open) return;
 		const close = () => onOpenChange(false);
@@ -50,9 +65,9 @@ function Figure({ id }: { readonly id: Plan["id"] }) {
 		};
 	}, [open, onOpenChange]);
 	if (plan === undefined) return null;
-	const shown = plan.limits.filter(({ label }) => label === "5h" || label === "wk");
+	const shown = plan.limits.filter(({ label }) => countsFor(label, model));
 	const { balance } = plan;
-	const text = balance?.text ?? shown.map(({ label, left }) => t("figure", label, left)).join(" · ");
+	const text = balance?.text ?? shown.map(({ label, left }) => t("figure", shortName(label), left)).join(" · ");
 	const session = plan.limits.find(({ label }) => label === "5h")?.left;
 	return (
 		<Popover.Root popup={popup}>
@@ -71,7 +86,7 @@ function Figure({ id }: { readonly id: Plan["id"] }) {
 						shown.map(({ label, left }, index) => (
 							<Fragment key={label}>
 								{index === 0 ? null : " · "}
-								<span data-level={levelOf(left)}>{t("figure", label, left)}</span>
+								<span data-level={levelOf(left)}>{t("figure", shortName(label), left)}</span>
 							</Fragment>
 						))
 					)}

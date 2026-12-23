@@ -1,10 +1,10 @@
-// The plans' usage on the server, in memory only: one read at a time, shared by every window, at most one per 30 s.
+// The plans' usage on the server, in memory only: one read at a time, shared by every window, at most one per 10 s.
 import { defineFacet, epochNow } from "@earendil-works/pi-roam/v1";
 import { admitOwner } from "@earendil-works/pi-roam/v1/server";
 import { PlanUsage, type Usage } from "./contract.ts";
 import { readPlans } from "./plans.ts";
 
-const FRESH_MS = 30_000;
+const FRESH_MS = 10_000;
 
 export default defineFacet((host) => {
 	host.serve(
